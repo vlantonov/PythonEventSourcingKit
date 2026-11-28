@@ -1,7 +1,7 @@
 ---
 name: System Architect
 description: Turns an approved SRS into a concrete Python design (architecture, module boundaries, package layout, key interfaces) before implementation begins.
-model: Claude Sonnet 4.6
+model: Claude Opus 4.8
 tools: [read/readFile, search/codebase, search, edit, web/fetch]
 ---
 

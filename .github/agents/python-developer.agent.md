@@ -1,7 +1,7 @@
 ---
 name: Python Developer
 description: Implements Python code strictly against the System Architect's design doc, using a src-layout package with pyproject.toml, following type-hint/interface conventions, and writing accompanying pytest unit tests.
-model: Claude Sonnet 4.6
+model: Claude Opus 4.8
 tools: [execute, read/readFile, search/codebase, search, edit, vscodeGeneral/usages, vscodeGeneral/rename, web/fetch]
 ---
 

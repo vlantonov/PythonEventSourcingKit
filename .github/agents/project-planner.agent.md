@@ -1,7 +1,7 @@
 ---
 name: Project Planner
 description: Acts as Project Manager for a Python portfolio project - scopes the work, sequences the other SDLC agents (Requirements Analyst, System Architect, Python Developer, QA Engineer, Release Engineer, Maintenance Engineer, Technical Writer), and tracks what stage a change is in.
-model: Claude Sonnet 4.6
+model: Claude Opus 4.8
 tools: [execute, read/readFile, search/codebase, search, edit, agent]
 agents: ["Requirements Analyst", "System Architect", "Python Developer", "QA Engineer", "Release Engineer", "Maintenance Engineer", "Technical Writer"]
 ---
