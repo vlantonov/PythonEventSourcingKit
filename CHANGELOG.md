@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-11-29
+
+### Fixed
+
+- **Doxygen docstring rendering** — special commands (`@brief`, `@param`, `@ref`, `@c`, `@return`, `@throws`) inside Python `"""..."""` docstrings were being emitted verbatim in the generated HTML (e.g. the class detail pages literally showed `@brief Base class for event-sourced aggregates.`, `@var aggregate_id ...`, `@ref record`, `@c version`). Root cause was twofold: the `Doxyfile` left `PYTHON_DOCSTRING` at its default (`YES`), which shows docstrings verbatim rather than interpreting their special commands; and three class docstrings (`StoredEvent`, `SnapshotRecord` in `domain.py`; `AggregateRoot` in `aggregate.py`) misused the structural `@var` command, which reclassifies the docstring as variable documentation and drops the class pages entirely once docstrings are interpreted. Fixed by setting `PYTHON_DOCSTRING = NO` and removing the misused `@var` lines, documenting each attribute at its declaration site with a trailing `##<` Doxygen member comment instead. No executable code or behaviour changed.
+
+## [0.2.0] - 2026-11-29
+
 ### Added
 
 - **Doxygen documentation setup** (`Doxyfile`, `docs/mainpage.dox`) — API reference generation for the whole `event_sourcing` package. Every module under `src/event_sourcing/` (including `examples/`) gained Doxygen-style documentation (`@file`/`@brief` module blocks and `@param`/`@return`/`@throws` on public interfaces); no executable code or behaviour was changed. The build is configured with Graphviz (`HAVE_DOT = YES`) and PlantUML enabled, writes HTML to `docs/doxygen/html/` (git-ignored), and renders a **C4 Component Diagram** (C4 model Level 3) of the library — Public API, Domain, Persistence, and Orchestration layers plus the `bank_account` example consumer — via [C4-PlantUML](https://github.com/plantuml-stdlib/C4-PlantUML), mirroring `docs/design/DESIGN.md` §1. The C4-PlantUML macros are vendored under `docs/c4-plantuml/` and resolved through `PLANTUML_INCLUDE_PATH`, so the diagram builds offline and reproducibly; `PLANTUML_JAR_PATH` is read from the environment so the same `Doxyfile` works locally and in CI. An equivalent Graphviz `\dot` component diagram is embedded as a fallback. Build locally from the repo root with `doxygen Doxyfile`.
@@ -18,7 +26,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **Doxygen docstring rendering** — special commands (`@brief`, `@param`, `@ref`, `@c`, `@return`, `@throws`) inside Python `"""..."""` docstrings were being emitted verbatim in the generated HTML (e.g. the class detail pages literally showed `@brief Base class for event-sourced aggregates.`, `@var aggregate_id ...`, `@ref record`, `@c version`). Root cause was twofold: the `Doxyfile` left `PYTHON_DOCSTRING` at its default (`YES`), which shows docstrings verbatim rather than interpreting their special commands; and three class docstrings (`StoredEvent`, `SnapshotRecord` in `domain.py`; `AggregateRoot` in `aggregate.py`) misused the structural `@var` command, which reclassifies the docstring as variable documentation and drops the class pages entirely once docstrings are interpreted. Fixed by setting `PYTHON_DOCSTRING = NO` and removing the misused `@var` lines, documenting each attribute at its declaration site with a trailing `##<` Doxygen member comment instead. No executable code or behaviour changed.
 - **Ruff linting violations** — resolved all issues reported by `ruff check` on first CI run: sorted `__all__` alphabetically in `__init__.py` (RUF022); replaced `timezone.utc` with the `UTC` alias throughout source and tests (UP017); replaced `Decimal("0")` string literals with `Decimal(0)` in `bank_account.py` (FURB157); updated `SQLiteEventStore.__enter__` return annotation to `Self` (PYI034).
 
 ## [0.1.0] - 2026-08-23
@@ -44,5 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/requirements/SRS.md` — Software Requirements Specification covering functional requirements (FR-01 – FR-25), non-functional requirements, backend trade-off analysis, out-of-scope items, glossary, and acceptance criteria.
 - `docs/design/DESIGN.md` — Architecture and design document covering the three-layer architecture, module responsibilities, key interfaces (with full type-hinted pseudocode), SQLite schema, rehydration algorithm, snapshot strategy, and concurrency model.
 
-[Unreleased]: https://github.com/vladiant/PythonEventSourcingKit/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/vladiant/PythonEventSourcingKit/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/vladiant/PythonEventSourcingKit/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/vladiant/PythonEventSourcingKit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/vladiant/PythonEventSourcingKit/releases/tag/v0.1.0
