@@ -35,6 +35,11 @@ BUILTIN_STL_SUPPORT    = NO
 # Build related configuration options
 #---------------------------------------------------------------------------
 EXTRACT_ALL            = YES
+# Interpret the Doxygen special commands (@brief, @param, @ref, @c, ...) inside
+# Python docstrings instead of emitting the docstrings verbatim. With the
+# default (YES) Doxygen shows the raw docstring text and the commands render as
+# literal text on the generated pages.
+PYTHON_DOCSTRING       = NO
 EXTRACT_PRIVATE        = YES
 EXTRACT_STATIC         = YES
 EXTRACT_LOCAL_CLASSES  = YES

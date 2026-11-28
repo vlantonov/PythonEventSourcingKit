@@ -22,13 +22,10 @@ class AggregateRoot:
     Concrete aggregates subclass this and define @c on_<EventType>(payload)
     handler methods. State mutations are expressed exclusively as events via
     @ref record; the @ref apply dispatcher then updates in-memory state.
-
-    @var aggregate_id Unique identifier of this aggregate instance.
-    @var version Current version, equal to the last applied event's version.
     """
 
-    aggregate_id: str
-    version: int
+    aggregate_id: str  ##< Unique identifier of this aggregate instance.
+    version: int  ##< Current version, equal to the last applied event's version.
     _pending_events: list[StoredEvent]
 
     def __init__(self, aggregate_id: str) -> None:

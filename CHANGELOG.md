@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Doxygen docstring rendering** — special commands (`@brief`, `@param`, `@ref`, `@c`, `@return`, `@throws`) inside Python `"""..."""` docstrings were being emitted verbatim in the generated HTML (e.g. the class detail pages literally showed `@brief Base class for event-sourced aggregates.`, `@var aggregate_id ...`, `@ref record`, `@c version`). Root cause was twofold: the `Doxyfile` left `PYTHON_DOCSTRING` at its default (`YES`), which shows docstrings verbatim rather than interpreting their special commands; and three class docstrings (`StoredEvent`, `SnapshotRecord` in `domain.py`; `AggregateRoot` in `aggregate.py`) misused the structural `@var` command, which reclassifies the docstring as variable documentation and drops the class pages entirely once docstrings are interpreted. Fixed by setting `PYTHON_DOCSTRING = NO` and removing the misused `@var` lines, documenting each attribute at its declaration site with a trailing `##<` Doxygen member comment instead. No executable code or behaviour changed.
 - **Ruff linting violations** — resolved all issues reported by `ruff check` on first CI run: sorted `__all__` alphabetically in `__init__.py` (RUF022); replaced `timezone.utc` with the `UTC` alias throughout source and tests (UP017); replaced `Decimal("0")` string literals with `Decimal(0)` in `bank_account.py` (FURB157); updated `SQLiteEventStore.__enter__` return annotation to `Self` (PYI034).
 
 ## [0.1.0] - 2026-08-23

@@ -20,20 +20,13 @@ class StoredEvent:
     @c frozen (hashable, immutable) so that an event, once recorded, can
     never be mutated in place — a core guarantee of the Event Sourcing
     pattern.
-
-    @var aggregate_id Identifier of the aggregate the event belongs to.
-    @var version Per-aggregate, monotonically increasing version, starting
-         at 1 for the first event of an aggregate.
-    @var event_type Bare class name of the event, e.g. @c "AccountOpened".
-    @var payload JSON-serialisable mapping carrying the event data.
-    @var occurred_at UTC timestamp of when the event was recorded.
     """
 
-    aggregate_id: str
-    version: int          # per-aggregate monotonically increasing, starts at 1
-    event_type: str       # bare class name, e.g. "AccountOpened"
-    payload: dict[str, Any]
-    occurred_at: datetime  # UTC
+    aggregate_id: str  ##< Identifier of the aggregate the event belongs to.
+    version: int  ##< Per-aggregate, monotonically increasing version, starting at 1 for the first event.
+    event_type: str  ##< Bare class name of the event, e.g. @c "AccountOpened".
+    payload: dict[str, Any]  ##< JSON-serialisable mapping carrying the event data.
+    occurred_at: datetime  ##< UTC timestamp of when the event was recorded.
 
 
 @dataclass(frozen=True)
@@ -44,14 +37,9 @@ class SnapshotRecord:
     history, the @ref event_sourcing.repository.Repository "Repository" can
     restore from the latest snapshot and replay only the events recorded
     afterwards. Instances are @c frozen.
-
-    @var aggregate_id Identifier of the aggregate the snapshot belongs to.
-    @var version Aggregate version captured at snapshot time.
-    @var state Full serialisable mapping of the aggregate's state.
-    @var taken_at UTC timestamp of when the snapshot was taken.
     """
 
-    aggregate_id: str
-    version: int          # aggregate version at snapshot time
-    state: dict[str, Any]  # full serialisable aggregate state
-    taken_at: datetime    # UTC
+    aggregate_id: str  ##< Identifier of the aggregate the snapshot belongs to.
+    version: int  ##< Aggregate version captured at snapshot time.
+    state: dict[str, Any]  ##< Full serialisable mapping of the aggregate's state.
+    taken_at: datetime  ##< UTC timestamp of when the snapshot was taken.
