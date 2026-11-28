@@ -3,6 +3,7 @@
 > Minimal, self-contained Python library demonstrating the Event Sourcing pattern with a SQLite backend — zero infrastructure required.
 
 [![CI](https://github.com/vlantonov/PythonEventSourcingKit/actions/workflows/ci.yml/badge.svg)](https://github.com/vlantonov/PythonEventSourcingKit/actions/workflows/ci.yml)
+[![Docs](https://github.com/vlantonov/PythonEventSourcingKit/actions/workflows/docs.yml/badge.svg)](https://vlantonov.github.io/PythonEventSourcingKit/)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Tests](https://img.shields.io/badge/tests-69%20passed-brightgreen)
@@ -169,6 +170,18 @@ Every module under `src/event_sourcing/` (including `examples/`) carries
 Doxygen-style docstrings (`@brief`, `@param`, `@return`, `@throws`, `@file`), and
 the landing page embeds a **C4 Component Diagram** (C4 model Level 3) of the
 library's internal architecture.
+
+**Published documentation:** the HTML docs are built and deployed automatically
+on every push to `main`:
+
+- **GitHub Pages:** <https://vlantonov.github.io/PythonEventSourcingKit/>
+  (built by [`.github/workflows/docs.yml`](.github/workflows/docs.yml)).
+- **GitLab Pages:** `https://vlantonov.gitlab.io/PythonEventSourcingKit/`
+  (built by [`.gitlab-ci.yml`](.gitlab-ci.yml)).
+
+Both pipelines reproduce the exact local build described below: install
+`doxygen graphviz default-jre`, download the pinned PlantUML jar, export
+`PLANTUML_JAR_PATH`, and run `doxygen Doxyfile`.
 
 **Prerequisites:**
 

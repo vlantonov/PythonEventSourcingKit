@@ -1,0 +1,76 @@
+# Build the Doxygen HTML documentation (including the C4 Component Diagram
+# rendered with a modern PlantUML jar) and publish it to GitHub Pages.
+#
+# This is intentionally a SEPARATE workflow from ci.yml so the test matrix and
+# the docs publish are independent of each other.
+name: Docs
+
+on:
+  # Publish whenever the default branch is updated.
+  push:
+    branches: ["main"]
+  # Allow publishing on demand from the Actions tab.
+  workflow_dispatch:
+
+# Least-privilege permissions required by the official Pages deploy actions.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one concurrent Pages deployment; don't cancel an in-flight deploy.
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+# Pinned PlantUML version. The distro-packaged plantuml (1.2020) is too old for
+# the C4-PlantUML macros, so CI downloads this modern jar explicitly.
+env:
+  PLANTUML_VERSION: "1.2024.7"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Doxygen, Graphviz and a JRE
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends doxygen graphviz default-jre
+
+      - name: Download pinned PlantUML jar
+        run: |
+          curl -fsSL \
+            -o "${RUNNER_TEMP}/plantuml.jar" \
+            "https://github.com/plantuml/plantuml/releases/download/v${PLANTUML_VERSION}/plantuml-${PLANTUML_VERSION}.jar"
+
+      - name: Build Doxygen HTML (with C4 Component Diagram)
+        env:
+          # Doxyfile reads PLANTUML_JAR_PATH from the environment.
+          PLANTUML_JAR_PATH: ${{ runner.temp }}/plantuml.jar
+        run: doxygen Doxyfile
+
+      - name: Verify the HTML was generated
+        run: |
+          test -f docs/doxygen/html/index.html
+          test -f docs/doxygen/html/C4_Component_Diagram.svg
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/doxygen/html
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,37 @@
+# GitLab CI: build the Doxygen HTML documentation (including the C4 Component
+# Diagram) and publish it to GitLab Pages.
+#
+# GitLab Pages serves whatever the `pages` job exports as an artifact under the
+# `public/` directory.
+
+# Pinned PlantUML version. The distro-packaged plantuml (1.2020) is too old for
+# the C4-PlantUML macros, so CI downloads this modern jar explicitly.
+variables:
+  PLANTUML_VERSION: "1.2024.7"
+
+pages:
+  stage: deploy
+  # Debian-based image so we can install doxygen/graphviz/JRE with apt.
+  image: debian:bookworm-slim
+  rules:
+    # Publish only from the default branch.
+    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
+  before_script:
+    - apt-get update
+    - apt-get install -y --no-install-recommends doxygen graphviz default-jre-headless curl ca-certificates
+  script:
+    # Download the pinned modern PlantUML jar and point the Doxyfile at it.
+    - curl -fsSL -o /tmp/plantuml.jar
+      "https://github.com/plantuml/plantuml/releases/download/v${PLANTUML_VERSION}/plantuml-${PLANTUML_VERSION}.jar"
+    - export PLANTUML_JAR_PATH=/tmp/plantuml.jar
+    # Build the docs from the repo root.
+    - doxygen Doxyfile
+    # Fail fast if the expected outputs are missing.
+    - test -f docs/doxygen/html/index.html
+    - test -f docs/doxygen/html/C4_Component_Diagram.svg
+    # GitLab Pages serves the `public/` directory.
+    - rm -rf public
+    - mv docs/doxygen/html public
+  artifacts:
+    paths:
+      - public
