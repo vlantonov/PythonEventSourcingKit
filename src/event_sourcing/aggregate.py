@@ -1,3 +1,12 @@
+## @file aggregate.py
+#  @brief Base class for event-sourced aggregates.
+#
+#  Owns @ref event_sourcing.aggregate.AggregateRoot "AggregateRoot": the
+#  @c version counter, the @c pending_events list, the @c apply() dispatcher,
+#  the @c record() helper, and the @c rehydrate() classmethod. It operates
+#  purely in memory on @ref event_sourcing.domain.StoredEvent "StoredEvent"
+#  value objects and never touches an @ref event_sourcing.store.EventStore
+#  "EventStore".
 from __future__ import annotations
 
 from datetime import UTC, datetime
@@ -8,11 +17,25 @@ from event_sourcing.exceptions import UnknownEventTypeError
 
 
 class AggregateRoot:
+    """@brief Base class for event-sourced aggregates.
+
+    Concrete aggregates subclass this and define @c on_<EventType>(payload)
+    handler methods. State mutations are expressed exclusively as events via
+    @ref record; the @ref apply dispatcher then updates in-memory state.
+
+    @var aggregate_id Unique identifier of this aggregate instance.
+    @var version Current version, equal to the last applied event's version.
+    """
+
     aggregate_id: str
     version: int
     _pending_events: list[StoredEvent]
 
     def __init__(self, aggregate_id: str) -> None:
+        """@brief Initialise an empty aggregate at version 0.
+
+        @param aggregate_id Unique identifier for this aggregate.
+        """
         self.aggregate_id = aggregate_id
         self.version = 0
         self._pending_events: list[StoredEvent] = []
@@ -21,20 +44,33 @@ class AggregateRoot:
 
     @property
     def pending_events(self) -> list[StoredEvent]:
-        """Uncommitted events raised since last load or clear."""
+        """@brief Uncommitted events raised since the last load or clear.
+
+        @return A copy of the pending-events list, so callers cannot mutate
+                the aggregate's internal buffer.
+        """
         return list(self._pending_events)
 
     def clear_pending_events(self) -> None:
-        """Called by Repository.save() after a successful append."""
+        """@brief Discard the pending-events buffer.
+
+        Called by @ref event_sourcing.repository.Repository.save
+        "Repository.save" after a successful append.
+        """
         self._pending_events.clear()
 
     # ── event lifecycle ──────────────────────────────────────────────────────
 
     def apply(self, event: StoredEvent) -> None:
-        """Dispatch to on_<event.event_type>(payload) and update version.
+        """@brief Dispatch an event to its handler and advance the version.
 
-        Used internally by record() and rehydrate().
-        Raises UnknownEventTypeError if no handler method is found.
+        Resolves @c on_<event.event_type> via @c getattr and invokes it with
+        the event payload, then sets @c self.version to the event's version.
+        Used internally by @ref record and @ref rehydrate.
+
+        @param event The event to apply.
+        @throws event_sourcing.exceptions.UnknownEventTypeError If no matching
+                @c on_<EventType> handler method exists.
         """
         handler_name = f"on_{event.event_type}"
         handler = getattr(self, handler_name, None)
@@ -44,9 +80,16 @@ class AggregateRoot:
         self.version = event.version
 
     def record(self, event_type: str, payload: dict[str, Any]) -> None:
-        """Create a StoredEvent, apply it, and add it to pending_events.
+        """@brief Raise a new event: build it, apply it, and buffer it.
 
-        Domain methods on concrete subclasses call this to raise events.
+        Domain methods on concrete subclasses call this to express a state
+        change. The new event is assigned the next version, applied to update
+        in-memory state, and appended to @ref pending_events.
+
+        @param event_type Bare event-type name, e.g. @c "MoneyDeposited".
+        @param payload JSON-serialisable mapping of event data.
+        @throws event_sourcing.exceptions.UnknownEventTypeError If no matching
+                handler exists for @p event_type.
         """
         next_version = self.version + 1
         event = StoredEvent(
@@ -62,16 +105,22 @@ class AggregateRoot:
     # ── snapshot hooks ───────────────────────────────────────────────────────
 
     def snapshot_state(self) -> dict[str, Any]:
-        """Return a serialisable dict of the full aggregate state.
+        """@brief Return a serialisable snapshot of the full aggregate state.
 
         Concrete subclasses must override this to participate in snapshots.
+
+        @return A JSON-serialisable mapping of the aggregate's state; the base
+                implementation returns an empty dict.
         """
         return {}
 
     def _restore_from_snapshot(self, state: dict[str, Any]) -> None:
-        """Apply snapshot state to self; called only by rehydrate().
+        """@brief Restore aggregate fields from a snapshot state mapping.
 
-        Concrete subclasses must override this to restore their fields.
+        Called only by @ref rehydrate. Concrete subclasses must override this
+        to restore their fields from @p state.
+
+        @param state Mapping previously produced by @ref snapshot_state.
         """
 
     # ── rehydration ──────────────────────────────────────────────────────────
@@ -83,11 +132,19 @@ class AggregateRoot:
         events: list[StoredEvent],
         snapshot: SnapshotRecord | None = None,
     ) -> Self:
-        """Reconstruct an aggregate instance from a snapshot and/or events.
+        """@brief Reconstruct an aggregate from a snapshot and/or events.
 
-        Does NOT touch the EventStore. The Repository is responsible for
-        fetching snapshot and events before calling this.
-        Returned instance always has empty pending_events.
+        Does @b not touch the @ref event_sourcing.store.EventStore
+        "EventStore"; the @ref event_sourcing.repository.Repository
+        "Repository" is responsible for fetching the snapshot and events
+        before calling this. The returned instance always has an empty
+        @ref pending_events buffer.
+
+        @param aggregate_id Identifier of the aggregate to reconstruct.
+        @param events Events to replay, in ascending version order.
+        @param snapshot Optional snapshot to restore from before replaying
+               @p events.
+        @return A fully rehydrated instance of @p cls.
         """
         instance = cls(aggregate_id)
         if snapshot is not None:

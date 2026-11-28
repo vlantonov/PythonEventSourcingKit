@@ -71,6 +71,11 @@ instance/
 # Sphinx documentation
 docs/_build/
 
+# Doxygen generated output (config + diagram sources are committed; HTML is not)
+docs/doxygen/html/
+docs/doxygen/latex/
+docs/doxygen/xml/
+
 # PyBuilder
 .pybuilder/
 target/

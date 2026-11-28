@@ -1,0 +1,139 @@
+# Doxyfile for PythonEventSourcingKit
+# ---------------------------------------------------------------------------
+# Run this from the REPOSITORY ROOT so that the relative INPUT/OUTPUT paths
+# resolve correctly:
+#
+#     doxygen Doxyfile
+#
+# Generated HTML is written to  docs/doxygen/html/index.html
+# (that directory is git-ignored and is what a CI publish job should deploy).
+# ---------------------------------------------------------------------------
+
+#---------------------------------------------------------------------------
+# Project related configuration options
+#---------------------------------------------------------------------------
+DOXYFILE_ENCODING      = UTF-8
+PROJECT_NAME           = "PythonEventSourcingKit"
+PROJECT_BRIEF          = "Minimal Python Event Sourcing library with a SQLite backend"
+PROJECT_NUMBER         = 0.1.4
+OUTPUT_DIRECTORY       = docs/doxygen
+CREATE_SUBDIRS         = NO
+ALLOW_UNICODE_NAMES    = YES
+OUTPUT_LANGUAGE        = English
+MARKDOWN_SUPPORT       = YES
+AUTOLINK_SUPPORT       = YES
+TAB_SIZE               = 4
+
+# Treat the leading sentence of a docstring as the brief, and let JavaDoc/@brief
+# style commands work inside Python docstrings.
+JAVADOC_AUTOBRIEF      = YES
+QT_AUTOBRIEF           = NO
+OPTIMIZE_OUTPUT_JAVA   = YES
+BUILTIN_STL_SUPPORT    = NO
+
+#---------------------------------------------------------------------------
+# Build related configuration options
+#---------------------------------------------------------------------------
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+EXTRACT_LOCAL_CLASSES  = YES
+HIDE_UNDOC_MEMBERS     = NO
+HIDE_UNDOC_CLASSES     = NO
+CASE_SENSE_NAMES       = YES
+SORT_MEMBER_DOCS       = NO
+GENERATE_TODOLIST      = YES
+SHOW_INCLUDE_FILES     = YES
+SHOW_USED_FILES        = YES
+
+#---------------------------------------------------------------------------
+# Configuration options related to warning and progress messages
+#---------------------------------------------------------------------------
+QUIET                  = NO
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = NO
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = NO
+WARN_AS_ERROR          = NO
+
+#---------------------------------------------------------------------------
+# Configuration options related to the input files
+#---------------------------------------------------------------------------
+INPUT                  = src/event_sourcing \
+                         docs/mainpage.dox
+INPUT_ENCODING         = UTF-8
+FILE_PATTERNS          = *.py *.dox *.md
+RECURSIVE              = YES
+EXCLUDE_PATTERNS       = */__pycache__/* *.pyc
+EXAMPLE_PATH           =
+IMAGE_PATH             =
+USE_MDFILE_AS_MAINPAGE =
+
+#---------------------------------------------------------------------------
+# Configuration options related to source browsing
+#---------------------------------------------------------------------------
+SOURCE_BROWSER         = YES
+INLINE_SOURCES         = NO
+STRIP_CODE_COMMENTS    = NO
+REFERENCED_BY_RELATION = YES
+REFERENCES_RELATION    = YES
+
+#---------------------------------------------------------------------------
+# Configuration options related to the HTML output
+#---------------------------------------------------------------------------
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+HTML_FILE_EXTENSION    = .html
+HTML_COLORSTYLE        = AUTO_LIGHT
+GENERATE_TREEVIEW      = YES
+DISABLE_INDEX          = NO
+SEARCHENGINE           = YES
+
+#---------------------------------------------------------------------------
+# Other output formats disabled for a lean docs build
+#---------------------------------------------------------------------------
+GENERATE_LATEX         = NO
+GENERATE_RTF           = NO
+GENERATE_MAN           = NO
+GENERATE_XML           = NO
+GENERATE_DOCBOOK       = NO
+
+#---------------------------------------------------------------------------
+# Configuration options related to diagram generator tools
+#---------------------------------------------------------------------------
+# Graphviz (dot) — required for the \dot component diagram and class graphs.
+HAVE_DOT               = YES
+DOT_NUM_THREADS        = 0
+CLASS_GRAPH            = YES
+COLLABORATION_GRAPH    = YES
+UML_LOOK               = YES
+TEMPLATE_RELATIONS     = YES
+INCLUDE_GRAPH          = YES
+INCLUDED_BY_GRAPH      = YES
+CALL_GRAPH             = NO
+CALLER_GRAPH           = NO
+GRAPHICAL_HIERARCHY    = YES
+DIRECTORY_GRAPH        = YES
+DOT_IMAGE_FORMAT       = svg
+INTERACTIVE_SVG        = YES
+# DOT_PATH is auto-detected from PATH when Graphviz is installed; set it
+# explicitly here if dot lives outside PATH, e.g. DOT_PATH = /usr/bin
+DOT_PATH               =
+DOT_GRAPH_MAX_NODES    = 100
+MAX_DOT_GRAPH_DEPTH    = 0
+DOT_MULTI_TARGETS      = YES
+GENERATE_LEGEND        = YES
+
+# PlantUML — required to render the C4 Component Diagram on the main page.
+# The jar path is taken from the PLANTUML_JAR_PATH environment variable so the
+# same Doxyfile works locally and in CI. Export it before running doxygen, e.g.
+#   export PLANTUML_JAR_PATH=/path/to/plantuml.jar   (PlantUML >= v1.2022)
+# The current C4-PlantUML macros need a modern PlantUML; the distro-packaged
+# 1.2020 jar is too old. A Java runtime must also be on PATH. If the variable
+# is unset the C4-PlantUML diagram is skipped, but the Graphviz component
+# diagram on the main page still renders (HAVE_DOT = YES).
+PLANTUML_JAR_PATH      = $(PLANTUML_JAR_PATH)
+PLANTUML_CFG_FILE      =
+# The C4-PlantUML macros are vendored under docs/c4-plantuml so the C4 Component
+# Diagram renders offline and reproducibly (no network !include at build time).
+PLANTUML_INCLUDE_PATH  = docs/c4-plantuml

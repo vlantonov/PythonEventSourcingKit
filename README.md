@@ -162,6 +162,60 @@ The suite contains **69 tests** and achieves **100% line coverage**. No addition
 
 ---
 
+## Documentation
+
+API reference documentation is generated with [Doxygen](https://www.doxygen.nl/).
+Every module under `src/event_sourcing/` (including `examples/`) carries
+Doxygen-style docstrings (`@brief`, `@param`, `@return`, `@throws`, `@file`), and
+the landing page embeds a **C4 Component Diagram** (C4 model Level 3) of the
+library's internal architecture.
+
+**Prerequisites:**
+
+```bash
+sudo apt-get install -y doxygen graphviz default-jre
+```
+
+To render the **C4 Component Diagram** you also need a modern PlantUML jar
+(**v1.2022 or newer** — the distro-packaged 1.2020 jar is too old for the current
+C4-PlantUML macros). Download one and point `PLANTUML_JAR_PATH` at it:
+
+```bash
+curl -L -o plantuml.jar \
+  https://github.com/plantuml/plantuml/releases/download/v1.2024.7/plantuml-1.2024.7.jar
+export PLANTUML_JAR_PATH="$PWD/plantuml.jar"
+```
+
+If `PLANTUML_JAR_PATH` is unset the C4-PlantUML diagram is skipped, but the
+equivalent Graphviz component diagram on the main page still renders.
+
+**Build (run from the repository root):**
+
+```bash
+doxygen Doxyfile
+```
+
+The HTML is written to **`docs/doxygen/html/`** — open `docs/doxygen/html/index.html`.
+That directory is git-ignored (generated output is never committed) and is the
+directory a CI job should publish.
+
+**Diagrams:**
+
+- The configuration enables Graphviz (`HAVE_DOT = YES`) and PlantUML
+  (`PLANTUML_JAR_PATH`), so the main page renders a **C4 Component Diagram**
+  (via [C4-PlantUML](https://github.com/plantuml-stdlib/C4-PlantUML)) showing the
+  Public API, Domain, Persistence, and Orchestration layers plus the
+  `bank_account` example consumer — matching [`docs/design/DESIGN.md`](docs/design/DESIGN.md) §1.
+- The C4 diagram source lives in [`docs/mainpage.dox`](docs/mainpage.dox). The
+  C4-PlantUML macros are vendored under [`docs/c4-plantuml/`](docs/c4-plantuml)
+  and resolved via `PLANTUML_INCLUDE_PATH` in the `Doxyfile`, so the diagram
+  builds offline and reproducibly (no network `!include`). Rendering it needs a
+  modern PlantUML jar (see prerequisites) and a Java runtime. An equivalent
+  Graphviz `\dot` component diagram is embedded on the same page as a
+  fallback that renders with Graphviz alone.
+
+---
+
 ## Out of scope
 
 The following are explicitly deferred and not implemented in this release:

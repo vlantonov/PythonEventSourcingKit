@@ -1,0 +1,191 @@
+/**
+@mainpage PythonEventSourcingKit
+
+@brief Minimal, self-contained Python library implementing the Event Sourcing
+pattern on top of a SQLite backend — zero infrastructure required.
+
+Every change to application state is recorded as an immutable
+@ref event_sourcing.domain.StoredEvent "StoredEvent" rather than overwritten
+in place. Current state is derived by replaying an aggregate's event history
+(optionally from a @ref event_sourcing.domain.SnapshotRecord "SnapshotRecord").
+
+The codebase is organised in three layers plus a worked example that *consumes*
+the library:
+
+- **Public API** — @ref event_sourcing "event_sourcing.__init__" re-exports
+  everything applications need.
+- **Domain Layer** — @ref event_sourcing.domain "domain",
+  @ref event_sourcing.aggregate "aggregate", and
+  @ref event_sourcing.exceptions "exceptions".
+- **Persistence Layer** — @ref event_sourcing.store "store"
+  (@ref event_sourcing.store.EventStore "EventStore" ABC),
+  @ref event_sourcing.sqlite_store "sqlite_store"
+  (@ref event_sourcing.sqlite_store.SQLiteEventStore "SQLiteEventStore"), and
+  the private @ref event_sourcing._serialisation "_serialisation" helper.
+- **Orchestration Layer** — @ref event_sourcing.repository "repository"
+  (@ref event_sourcing.repository.Repository "Repository").
+- **Examples (consumer)** —
+  @ref event_sourcing.examples.bank_account "examples/bank_account"
+  (@ref event_sourcing.examples.bank_account.BankAccount "BankAccount").
+
+@section c4_component C4 Model — Level 3: Component Diagram
+
+The diagram below is a C4 *Component* view of the library, rendered with the
+<a href="https://github.com/plantuml-stdlib/C4-PlantUML">C4-PlantUML</a> stdlib.
+It mirrors the dependency graph in `docs/design/DESIGN.md` §1 "Architecture
+Overview". Rendering it requires PlantUML (`PLANTUML_JAR_PATH` in the Doxyfile)
+and a Java runtime. The C4-PlantUML macros are vendored under
+`docs/c4-plantuml` and resolved via `PLANTUML_INCLUDE_PATH` in the Doxyfile, so
+the diagram builds offline and reproducibly — no network access is needed.
+
+@startuml C4_Component_Diagram
+!define RELATIVE_INCLUDE "."
+!include C4_Component.puml
+
+title C4 Component Diagram — PythonEventSourcingKit (library internals)
+
+Person(dev, "Application Developer", "Uses the library to persist and replay aggregates")
+
+Container_Boundary(lib, "event_sourcing (Python package)") {
+
+    Component(api, "Public API", "event_sourcing/__init__.py", "Re-exports the public classes")
+
+    Container_Boundary(domain_layer, "Domain Layer") {
+        Component(domain, "domain", "domain.py", "StoredEvent, SnapshotRecord (frozen dataclasses)")
+        Component(aggregate, "aggregate", "aggregate.py", "AggregateRoot base class: apply/record/rehydrate")
+        Component(exceptions, "exceptions", "exceptions.py", "EventSourcingError hierarchy")
+    }
+
+    Container_Boundary(persistence_layer, "Persistence Layer") {
+        Component(store, "store", "store.py", "EventStore ABC (backend-agnostic)")
+        Component(sqlite_store, "sqlite_store", "sqlite_store.py", "SQLiteEventStore (ACID, stdlib sqlite3)")
+        Component(serialisation, "_serialisation", "_serialisation.py", "Private JSON helpers")
+    }
+
+    Container_Boundary(orchestration_layer, "Orchestration Layer") {
+        Component(repository, "repository", "repository.py", "Repository: snapshot + partial replay, auto-snapshot")
+    }
+}
+
+Container_Boundary(examples, "examples (library consumer)") {
+    Component(bank, "bank_account", "examples/bank_account.py", "BankAccount worked-example aggregate")
+}
+
+System_Ext(sqlite, "SQLite database", "stdlib sqlite3 file or :memory:")
+
+' ── relationships (mirroring DESIGN.md §1) ──
+Rel(dev, api, "imports from")
+Rel(dev, bank, "uses")
+
+Rel(api, domain, "re-exports")
+Rel(api, aggregate, "re-exports")
+Rel(api, store, "re-exports")
+Rel(api, repository, "re-exports")
+Rel(api, exceptions, "re-exports")
+
+Rel(aggregate, domain, "uses")
+Rel(aggregate, exceptions, "raises")
+
+Rel(store, domain, "uses")
+
+Rel(sqlite_store, store, "implements")
+Rel(sqlite_store, domain, "uses")
+Rel(sqlite_store, exceptions, "raises")
+Rel(sqlite_store, serialisation, "uses")
+Rel(sqlite_store, sqlite, "reads/writes", "SQL")
+
+Rel(repository, store, "orchestrates")
+Rel(repository, aggregate, "rehydrates")
+Rel(repository, domain, "uses")
+Rel(repository, exceptions, "raises")
+
+Rel(bank, aggregate, "extends")
+Rel(bank, exceptions, "raises")
+
+SHOW_LEGEND()
+@enduml
+
+@section c4_component_dot Fallback component diagram (Graphviz)
+
+The same component dependencies are also expressed below as a Graphviz `dot`
+graph. This renders with Graphviz alone (`HAVE_DOT = YES`) and therefore works
+even when PlantUML/Java/network is unavailable in the build environment.
+
+@dot C4-style component dependency graph (Graphviz)
+digraph components {
+    rankdir=TB;
+    node [shape=component, style=filled, fillcolor="#e8f0fe", fontname="Helvetica"];
+    graph [fontname="Helvetica"];
+    edge  [fontname="Helvetica"];
+
+    subgraph cluster_api {
+        label="Public API";
+        style=filled; color="#f5f5f5";
+        init [label="event_sourcing\n__init__.py"];
+    }
+
+    subgraph cluster_domain {
+        label="Domain Layer";
+        style=filled; color="#f5f5f5";
+        domain     [label="domain.py\n(StoredEvent,\nSnapshotRecord)"];
+        aggregate  [label="aggregate.py\n(AggregateRoot)"];
+        exceptions [label="exceptions.py"];
+    }
+
+    subgraph cluster_persistence {
+        label="Persistence Layer";
+        style=filled; color="#f5f5f5";
+        store        [label="store.py\n(EventStore ABC)"];
+        sqlite_store [label="sqlite_store.py\n(SQLiteEventStore)"];
+        ser          [label="_serialisation.py\n(private)"];
+    }
+
+    subgraph cluster_orchestration {
+        label="Orchestration Layer";
+        style=filled; color="#f5f5f5";
+        repository [label="repository.py\n(Repository)"];
+    }
+
+    subgraph cluster_examples {
+        label="Examples (consumer)";
+        style=filled; color="#fff4e5";
+        bank [label="examples/bank_account.py\n(BankAccount)", fillcolor="#ffe0b2"];
+    }
+
+    init -> domain;
+    init -> aggregate;
+    init -> store;
+    init -> repository;
+    init -> exceptions;
+
+    aggregate -> domain;
+    aggregate -> exceptions;
+
+    store -> domain;
+
+    sqlite_store -> store;
+    sqlite_store -> domain;
+    sqlite_store -> exceptions;
+    sqlite_store -> ser;
+
+    repository -> store;
+    repository -> aggregate;
+    repository -> domain;
+    repository -> exceptions;
+
+    bank -> aggregate;
+    bank -> exceptions;
+}
+@enddot
+
+@section build_docs Building these docs
+
+From the repository root:
+
+@code{.sh}
+doxygen Doxyfile
+@endcode
+
+Open `docs/doxygen/html/index.html` in a browser. See `README.md` →
+"Documentation" for prerequisites (Doxygen, Graphviz, and optionally PlantUML).
+*/
