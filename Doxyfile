@@ -15,7 +15,7 @@
 DOXYFILE_ENCODING      = UTF-8
 PROJECT_NAME           = "PythonEventSourcingKit"
 PROJECT_BRIEF          = "Minimal Python Event Sourcing library with a SQLite backend"
-PROJECT_NUMBER         = 0.1.4
+PROJECT_NUMBER         = 0.2.0
 OUTPUT_DIRECTORY       = docs/doxygen
 CREATE_SUBDIRS         = NO
 ALLOW_UNICODE_NAMES    = YES
