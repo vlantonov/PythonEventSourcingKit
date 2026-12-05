@@ -57,7 +57,7 @@ jobs:
           test -f docs/doxygen/html/C4_Component_Diagram.svg
 
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
